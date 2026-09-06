@@ -43,13 +43,15 @@ from ._config import config
 #  ╰────────────────╯
 #     better-trace
 #          ❤
-#       unicode
+#    Unicode (UTF-8)
 # Copyright (c) 2026 Adamya Mondal
 #
-# A colorful traceback formatter for Python
-# Contributors — Adamya (me!)
-# Developers — Adamya (me!)
+# "A colorful traceback formatter for Python"
+# Contributors — Adamya
+# Developers — Adamya
 # License — MIT
+
+# For the Adamya, he is also known as the guy who fixed someone's neovim setup
 
 
 class InvalidModeWarning(Warning):
@@ -154,7 +156,7 @@ def _print_tb(
         logging.error("Unhandled exception", exc_info=(exc_type, exc, old_tb))
 
 
-def _customhook(
+def _customhook(  # Really creative name
     exc_type: type[BaseException] | None,
     exc: BaseException | None,
     tb: TracebackType | None,
@@ -172,7 +174,7 @@ def _customhook(
     Notes:
         This function is internal, so don't call it directly
     """
-    # what does【東方ボーカルMV】メイドノココロハアヤツリドール（Vo:あよ）【森羅万象公式】 even mean tbh
+    # fix: actually there would be no sayori references.
     try:
         if exc_type and issubclass(exc_type, KeyboardInterrupt):
             if not _has_rich:
@@ -222,7 +224,7 @@ def _customhook(
         else:
             _print_tb("An error occurred", exc_type, exc, tb)
         if config.debugger:
-            import pdb  # pdb for python debugger bulls--(this comment got cut due to some reason)
+            import pdb  # pdb for python debugger (not to be confused with .pdb)
 
             if not _has_rich:
                 print("\nDebugger active. Type 'q' to quit.")
@@ -278,7 +280,7 @@ def _unraisablehook(unraisable) -> None:
     ## Notes:
         - It is an internal function, so don't use it!
     """
-    # this thing is so short bruh
+    # Why does this function have a docstring instead of the other ones?
     if not _has_rich:
         print(f"Exception ignored in: {unraisable.object}")
     else:
@@ -317,6 +319,7 @@ def initialize(
         - This function is the opposite to revert, if you want to revert back to the original traceback, call revert
     """
     # if you understood the reference in the docstring example, you're a weebster ;)
+    # in all seriousness, sayonara!
     if use_config:
         try:
             with open("better_trace_config.toml", "rb") as f:
@@ -364,7 +367,9 @@ def demo() -> None:
     try:
         raise ZeroDivisionError("You tried to divide by 0!")
     except ZeroDivisionError as e:
-        _print_tb("An error occurred", type(e), e, e.__traceback__)
+        _print_tb(
+            "An error occurred", type(e), e, e.__traceback__
+        )  # Not relly a traceback, just handles it :)
 
 
 def revert() -> None:
@@ -376,7 +381,7 @@ def revert() -> None:
         ```
         >>> from better_trace import initialize, revert
         >>> initialize()
-        >>> oyasumi # good night in japanese, also raises an error
+        >>> oyasumi
         -----------An error occurred-----------
         File "<python-input-2>", line 1, in <module>
           oyasumi # good night in japanese, also raises an error
@@ -393,7 +398,7 @@ def revert() -> None:
         - This function reverts sys.excepthook, threading.excepthook, and sys.unraisablehook to sys.__excepthook__, threading.__excepthook__, and sys.__unraisablehook__
         - This function is the opposite of initialize. If you want the custom formatting, call initialize
     """
-    # oyasumi oyasumi close your eyes and you'll leave this dream
+    # Setting up the formatters
     sys.excepthook = sys.__excepthook__
     threading.excepthook = threading.__excepthook__
     sys.unraisablehook = sys.__unraisablehook__
