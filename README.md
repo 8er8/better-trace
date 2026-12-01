@@ -1,12 +1,23 @@
-<img src="https://raw.githubusercontent.com/8er8/better-trace/refs/heads/main/assets/logo.png" height="90">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/8er8/better-trace/refs/heads/main/assets/logo.png" height="90">
+  <br>
+  <a href="https://opensource.org/licenses/MIT">
+    <img src="https://img.shields.io/badge/License-MIT-Yellow.svg" alt="License: MIT">
+  </a>
+  <a href="https://pypi.org/project/better-trace">
+    <img src="https://img.shields.io/pypi/v/better-trace.svg" alt="PyPI Version">
+  </a>
+  <a href="https://python.org">
+    <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python Version">
+  </a>
+  <a href="https://github.com/psf/black">
+    <img src="https://img.shields.io/badge/formatting-black-black.svg" alt="Code style: black">
+  </a>
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-Yellow.svg)](https://opensource.org/licenses/MIT)
-[![PyPI Version](https://img.shields.io/pypi/v/better-trace.svg)](https://pypi.org/project/better-trace)
-[![Python Version](https://img.shields.io/badge/python-3.11%2B-blue)](https://python.org)
-[![Docs](https://readthedocs.org/projects/better-trace/badge/?version=latest&style=flat)](https://better-trace.readthedocs.io/)
-[![Code style: black](https://img.shields.io/badge/formatting-black-black.svg)](https://github.com/psf/black)
-
-A Python tool to make tracebacks colorful, context-rich, developer-friendly, and visually easier to read
+<p align="center">
+  A Python tool to make tracebacks colorful, context-rich, developer-friendly, and visually easier to read
+</p>
 
 ## Features
 - A colorful traceback powered by rich
@@ -154,4 +165,4 @@ developer-friendly
 > *Note*: Contributors who are willing to contribute better-trace should read the 'Installation for contributors' section
 
 ### License
-This project is licensed under the MIT license
+This project is licensed under the MIT license.
