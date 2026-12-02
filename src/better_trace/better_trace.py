@@ -1,3 +1,10 @@
+"""
+better-trace: A python library to make tracebacks better.
+Run better_trace.initialize() and see the effects!
+"""
+
+__lazy_import__ = ["logging", "traceback", "difflib", "tomllib"]
+
 from types import TracebackType
 from warnings import warn
 import sys

@@ -1,3 +1,5 @@
+__lazy_import__ = ["inspect", "traceback", "pathlib"]
+
 from types import TracebackType
 from typing import Any
 import inspect
@@ -38,7 +40,7 @@ from ._did_you_mean import (
 )
 
 
-def _show_context(filename: str, lineno: int, context: int = 2, tb = None):
+def _show_context(filename: str, lineno: int, context: int = 2, tb=None):
     """
     _show_context() is a function that takes a filename, lineno, and context to show multiple
     lines (contexts) instead of the usual one line per frame
@@ -78,13 +80,16 @@ def _show_context(filename: str, lineno: int, context: int = 2, tb = None):
         for frame in traceback.extract_tb(tb):
             if frame.filename == filename:
                 line = frame.line
-        console.print(Syntax(
-            "".join(line),
-            "python",
-            background_color=config.background_color,
-            theme=config.theme,
-            padding=(0, 0, 0, 2)
-        ))
+        console.print(
+            Syntax(
+                "".join(line),
+                "python",
+                background_color=config.background_color,
+                theme=config.theme,
+                padding=(0, 0, 0, 2),
+            )
+        )
+
 
 def _give_filtered_locals(tb: TracebackType) -> list[Any]:
     filtered = []

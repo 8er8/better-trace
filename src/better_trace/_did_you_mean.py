@@ -1,3 +1,5 @@
+__lazy_import__ = ["difflib"]
+
 from types import TracebackType, ModuleType
 import difflib
 import builtins
@@ -14,6 +16,7 @@ except ModuleNotFoundError:
 
 all_modules = {module.name for module in pkgutil.iter_modules()}
 all_modules.update(sys.builtin_module_names)
+
 
 def suggest_name_error(exc: NameError, tb: TracebackType) -> None:
     """
@@ -49,6 +52,7 @@ def suggest_name_error(exc: NameError, tb: TracebackType) -> None:
         else:
             print(f"[cyan][bold]Did you mean[/bold]: {match[0]}?[/cyan]")
 
+
 def suggest_attribute_error(exc: AttributeError) -> None:
     """
     suggest_attribute_error is a function that takes one paramter, exc.
@@ -69,7 +73,7 @@ def suggest_attribute_error(exc: AttributeError) -> None:
     obj = exc.obj
     if not name:
         return
-    
+
     match = difflib.get_close_matches(name, dir(obj))
     if not match:
         return
@@ -79,42 +83,46 @@ def suggest_attribute_error(exc: AttributeError) -> None:
         obj_name = obj.__name__
     else:
         obj_name = type(obj).__name__
-    
+
     if not _has_rich:
         print(f"Did you mean: {obj_name}.{match[0]}?")
-    else: 
+    else:
         print(f"[cyan][bold]Did you mean[/bold]: {obj_name}.{match[0]}?[/cyan]")
+
 
 def suggest_module_not_found_error(exc: ModuleNotFoundError) -> None:
     if not exc.name:
         return
-    target_name = exc.name.split('.')[0]
+    target_name = exc.name.split(".")[0]
     match = difflib.get_close_matches(target_name, all_modules, n=1)
-    
+
     if match:
         if not _has_rich:
             print(f"Did you mean: {match[0]}?")
         else:
             print(f"[cyan][bold]Did you mean[/bold]: {match[0]}?[/cyan]")
 
+
 def suggest_import_error(exc: ImportError) -> None:
     if not exc.name:
         return
-    
+
     try:
         module = importlib.import_module(exc.name)
     except Exception:
         return
-    
+
     all_items = dir(module)
     match_msg = re.search(r"cannot import name '([^']+)'", str(exc))
-    
+
     if not match_msg:
         return
-    
+
     match = difflib.get_close_matches(match_msg.group(1), all_items, n=1)
     if match:
         if not _has_rich:
             print(f"Did you mean: from {exc.name} import {match[0]}?")
-        else:   
-            print(f"[cyan][bold]Did you mean[/bold]: from {exc.name} import {match[0]}?[/cyan]")
+        else:
+            print(
+                f"[cyan][bold]Did you mean[/bold]: from {exc.name} import {match[0]}?[/cyan]"
+            )
