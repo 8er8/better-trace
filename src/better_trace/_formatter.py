@@ -11,6 +11,7 @@ import keyword
 import tokenize
 import reprlib
 import traceback
+import textwrap
 
 _has_rich: bool = True
 
@@ -125,6 +126,57 @@ def _give_filtered_locals(tb: TracebackType) -> list[Any]:
             val = "<repr broken>"
         filtered.append((k, val, type(v).__name__))
     return filtered
+
+
+def _get_used_names(frame: traceback.FrameSummary) -> set[str]:
+    start = frame.lineno
+    end = getattr(frame, "end_lineno", None) or start
+    lines = [
+        linecache.getline(frame.filename, lineno).rstrip("\n")
+        for lineno in range(start, end + 1)
+    ]
+    if not any(lines):
+        try:
+            with open(frame.filename, "r", encoding="utf-8") as source_file:
+                file_lines = source_file.readlines()
+            lines = [
+                file_lines[lineno - 1].rstrip("\n")
+                for lineno in range(start, end + 1)
+                if 0 < lineno <= len(file_lines)
+            ]
+        except (OSError, UnicodeDecodeError):
+            lines = []
+    source = "\n".join(lines) if lines and any(lines) else frame.line or ""
+
+    names: set[str] = set()
+    try:
+        tokens = tokenize.generate_tokens(io.StringIO(textwrap.dedent(source)).readline)
+        for token in tokens:
+            if token.type == tokenize.NAME and not keyword.iskeyword(token.string):
+                names.add(token.string)
+    except (IndentationError, SyntaxError, tokenize.TokenError):
+        pass
+    return names
+
+
+def _print_debug_locals(frame: traceback.FrameSummary, tb: TracebackType) -> None:
+    filtered = _give_filtered_locals(tb)
+    uvariables = _get_used_names(frame)
+
+    if config.show_locals and filtered:
+        if not _has_rich:
+            print("Local variables:")
+        else:
+            print("[yellow]Local variables:[/yellow]")
+
+    for k, v, t in filtered:
+        if k in uvariables:
+            if not _has_rich:
+                print(f" {k} ({t}) = {v} (used)")
+            else:
+                print(f" {k} ({t}) = {v} [green](used)[/green]")
+        else:
+            print(f" {k} ({t}) = {v}")
 
 
 def _print_notes(exc: BaseException) -> None:
@@ -270,32 +322,7 @@ def print_debug(
                         print(
                             f"[cyan](Previous line repeated {count-1} more times)[/cyan]"
                         )
-                filtered = _give_filtered_locals(tb)
-                tokens = tokenize.generate_tokens(io.StringIO(frame.line).readline)
-
-                uvariables = {
-                    token.string
-                    for token in tokens
-                    if token.type == tokenize.NAME
-                    and not keyword.iskeyword(token.string)
-                }
-
-                if config.show_locals and filtered:
-                    if not _has_rich:
-                        print("Local variables:")
-                    else:
-                        print("[yellow]Local variables:[/yellow]")
-                for k, v, t in filtered:
-                    if not _has_rich:
-                        if k in uvariables:
-                            print(f" {k} ({t}) = {v} (used)")
-                        else:
-                            print(f" {k} ({t}) = {v}")
-                    else:
-                        if k in uvariables:
-                            print(f" {k} ({t}) = {v} [green](used)[/green]")
-                        else:
-                            print(f" {k} ({t}) = {v}")
+                _print_debug_locals(prev_frame, tb)
 
                 print("─" * 40)
                 tb = tb.tb_next
@@ -323,23 +350,7 @@ def print_debug(
                 _show_context(prev_frame.filename, prev_frame.lineno, 3, tb)
             if count > 3:
                 print(f"[cyan](Previous line repeated {count-1} more times)[/cyan]")
-            filtered = _give_filtered_locals(tb)
-            if config.show_locals and filtered:
-                if not _has_rich:
-                    print("Local variables:")
-                else:
-                    print("[yellow]Local variables:[/yellow]")
-                for k, v, t in filtered:
-                    if not _has_rich:
-                        if k in uvariables:
-                            print(f" {k} ({t}) = {v} (used)")
-                        else:
-                            print(f" {k} ({t}) = {v}")
-                    else:
-                        if k in uvariables:
-                            print(f" {k} ({t}) = {v} [green](used)[/green]")
-                        else:
-                            print(f" {k} ({t}) = {v}")
+        _print_debug_locals(prev_frame, tb)
         print("─" * 40)
         tb = tb.tb_next
     if _has_rich:

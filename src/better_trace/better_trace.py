@@ -129,10 +129,7 @@ def _print_tb(
         This function is intended to be an internal helper, and it is not meant to be called directly
     """
     old_tb = tb
-    tb_items = list(traceback.walk_tb(tb))
-    frames = traceback.StackSummary.extract(tb_items)
-    for frame, (_, lineno) in zip(frames, tb_items):
-        frame.lineno = lineno
+    frames = traceback.StackSummary.from_list(traceback.extract_tb(tb))
     if not frames:
         if exceptgroup:
             if not _has_rich:
