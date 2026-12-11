@@ -2,10 +2,7 @@ project = "better-trace"
 author = "Adamya Mondal"
 release = "0.2.0"
 
-extensions = [
-    "myst_parser",
-    "autoapi.extension"
-]
+extensions = ["myst_parser", "autoapi.extension"]
 myst_enable_extensions = [
     "colon_fence",
 ]
@@ -14,7 +11,7 @@ source_suffix = {
     ".md": "markdown",
 }
 
-html_theme = "furo"
+html_theme = "sphinx_rtd_theme"
 
 autoapi_type = "python"
 autoapi_dirs = ["../../src/"]
