@@ -23,28 +23,35 @@
 - A colorful traceback powered by rich
 - Multiple modes
     - Debug - Gives you helpful debugging information
-    - Verbose - Gives a lot of information
-    - Context - A balanced view of the traceback (Recommended)
+    - Verbose - Gives a lot of information (Recommended)
+    - Context - A balanced view of the traceback
     - Compact - Shows only the last 3 frames, good for quick debugging
-    - Minimal - Shows only the last frame, containing the essentials to quickly debug, not for advanced debugging
-- Smart suggestions for NameError
-- Context view (shows the surrounding lines; only for verbose and context mode)
-- ExceptionGroup support
-- Thread + Unraisable hooks
+    - Minimal - Shows only the last frame, containing the essentials, not for advanced debugging
+- Used tags for Debug mode
+- Smart suggestions for NameError, AttributeError, ModuleNotFoundError, and ImportError
+- Context view (shows the surrounding lines; only for debug, verbose and context mode)
+- ExceptionGroup support (with a tree view)
+- Thread + Unraisable hooks (Unraisable hooks may not work now.)
 - Optional logging to file
 - Built-in post mortem debugger (pdb)
+- A CLI powered by typer.
+- Config file (better_trace_config.toml)
 
 ## Installation
 Type this command to your shell:  
 ```bash
 python3 -m pip install better-trace
 ```
-> *Note*: Requires python >= 3.11; `python3` may not work on windows, so use `python` or `py`
+> *Note 1*: Requires python >= 3.11; `python3` may not work on windows, so use `python` or `py`
+
+> *Note 2*: You need to create a virtual environment in Linux or macOS to use better-trace because of PEP 668. (See [PEP 668](https://peps.python.org/pep-0668/))
+
+> *Note 3*: Lazy modules require python >= 3.15. It will use standard modules if python < 3.15.
 
 ## Installation for contributors
 Clone the better-trace github repo and install better-trace (in editable mode)
 ```bash
-git clone https://github.com/8er8/better-trace.git
+git clone https://github.com/8er8/better-trace.git --depth 1
 cd better-trace
 python3 -m pip install -e .
 ```
@@ -67,6 +74,7 @@ initialize(
     mode="verbose",
     theme="monokai",
     background_color="default",
+    use_config=False
 )
 ```
 
@@ -78,6 +86,7 @@ initialize(
 | `mode` | `str` | `"verbose"` | Output style (`debug`, `verbose`, `context`, `compact`, `minimal`) |
 | `theme` | `str` | `"monokai"` | The syntax highlighting theme |
 | `background_color` | `str` | `"default"` | The background color |
+| `use_config` | `bool` | `False` | A value to use a setup config provided by a better_trace_config.toml |
 
 ## Mode preview
 
@@ -155,9 +164,8 @@ But better-trace makes tracebacks easier to read by--
 - rich (Huge credits to developers of rich)
 
 ### Inspiration
-Python's default traceback is really minimal    
-So we fixed it to make it more
-developer-friendly
+Python's default traceback is really minimal and even with colors, it doesn't have features like   showing local variables or syntax highlighting or a context view.
+So we fixed it to make it more developer-friendly
 
 ### Contributions
 - **Adamya Mondal** (for being the main dev)
